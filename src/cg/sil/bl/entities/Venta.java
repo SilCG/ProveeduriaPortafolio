@@ -1,3 +1,8 @@
+package cg.sil.bl.entities;
+
+import cg.sil.bl.exceptions.DatoInvalidoException;
+import cg.sil.utils.Validador;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
@@ -10,9 +15,9 @@ public class Venta {
 
     // Métodos
     // Constructor
-    public Venta (LocalDateTime fecha, Cliente cliente){
-        this.fecha = fecha;
-        this.cliente = cliente;
+    public Venta (LocalDateTime fecha, Cliente cliente) throws DatoInvalidoException {
+        this.fecha = Validador.noNulo(fecha, "La fecha");
+        this.cliente = Validador.noNulo(cliente, "El cliente");
         this.detalles = new ArrayList<>();
 
     }
@@ -31,16 +36,16 @@ public class Venta {
     }
 
     // Setters
-    public void setFecha(LocalDateTime fecha) {
-        this.fecha = fecha;
+    public void setFecha(LocalDateTime fecha) throws DatoInvalidoException {
+        this.fecha = Validador.noNulo(fecha, "La fecha");
     }
 
-    public void setCliente(Cliente cliente) {
-        this.cliente = cliente;
+    public void setCliente(Cliente cliente) throws DatoInvalidoException {
+        this.cliente = Validador.noNulo(cliente, "El cliente");
     }
 
     // Relación (Composición): La venta construye sus propios detalles.
-    public void agregarDetalle(Producto producto, int cantidad){
+    public void agregarDetalle(Producto producto, int cantidad) throws DatoInvalidoException {
         DetalleVenta detalle = new DetalleVenta(producto, cantidad);
         this.detalles.add(detalle);
     }
@@ -57,7 +62,7 @@ public class Venta {
     // toString()
     @Override
     public String toString() {
-        String resultado = "Fecha de venta " + fecha + "\nCliente: " + cliente.getNombreCompleto();
+        String resultado = "Fecha de venta " + fecha + "\ncg.sil.cg.sil.bl.bl.entities.entities.Cliente: " + cliente.getNombreCompleto();
         for (DetalleVenta detalle : detalles) {
             resultado += "\n- " + detalle;
         }

@@ -1,3 +1,10 @@
+package cg.sil.bl.entities;
+
+import cg.sil.bl.exceptions.DatoInvalidoException;
+import cg.sil.bl.exceptions.ProductoNoEncontradoException;
+import cg.sil.bl.exceptions.StockInsuficienteException;
+import cg.sil.utils.Validador;
+
 import java.util.ArrayList;
 
 public class Inventario {
@@ -21,8 +28,12 @@ public class Inventario {
         return STOCK_MINIMO;
     }
 
-    // Relación agregación - Agrega nuevo producto en Inventario
-    public void agregarProducto (Producto producto){
+    // Relación agregación - Agrega nuevo producto en cg.sil.cg.sil.bl.bl.entities.entities.Inventario (sin nulos o códigos repetidos)
+    public void agregarProducto (Producto producto) throws DatoInvalidoException {
+        Validador.noNulo(producto, "El producto");
+        if (buscarProducto(producto.getCodigo()) != null){
+            throw new DatoInvalidoException("Ya existe un producto con el código: " + producto.getCodigo() + ".");
+        }
         this.productos.add(producto);
     }
 
@@ -38,24 +49,18 @@ public class Inventario {
 
 
     // Entrada de mercadería: aumenta el stock de un producto existente
-        public void registrarEntrada(String codigo, int cantidad) {
+        public void registrarEntrada(String codigo, int cantidad) throws DatoInvalidoException, ProductoNoEncontradoException {
             Producto producto = buscarProducto(codigo);
-            if (producto != null) {
-                producto.aumentarStock(cantidad);
-                System.out.println("Entrada registrada: " + producto.getNombreProducto() + " +" + cantidad);
-            } else {
-                System.out.println("No existe un producto con el código " + codigo);
+            if (producto == null) {
+                throw new ProductoNoEncontradoException("No existe un producto con el código " + codigo + ".");
             }
+            producto.aumentarStock(cantidad);
         }
 
-    // Salida por venta: descuenta stock solo si alcanza (dependencia: recibe el producto como parámetro)
-        public boolean descontarStock(Producto producto, int cantidad) {
-            if (producto.reducirStock(cantidad)) {
-                System.out.println("Stock descontado: " + producto.getNombreProducto() + " -" + cantidad);
-                return true;
-            }
-            System.out.println("Stock insuficiente de " + producto.getNombreProducto());
-            return false;
+    // Salida por venta: descuenta stock solo si alcanza
+        public void descontarStock(Producto producto, int cantidad) throws DatoInvalidoException, StockInsuficienteException {
+            Validador.noNulo(producto, "El producto");
+            producto.reducirStock(cantidad);
         }
 
 
@@ -72,7 +77,7 @@ public class Inventario {
     // toString()
         @Override
         public String toString() {
-           String resultado = "Inventario:";
+           String resultado = "cg.sil.cg.sil.bl.bl.entities.entities.Inventario:";
             for (Producto producto : productos) {
                 resultado += "\n- " + producto.getNombreProducto() + " (stock: " + producto.getStock() + ")";
             }

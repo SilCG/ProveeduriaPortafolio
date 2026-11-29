@@ -1,63 +1,54 @@
+import cg.sil.bl.entities.*;
+import cg.sil.bl.exceptions.DatoInvalidoException;
+import cg.sil.bl.exceptions.ProductoNoEncontradoException;
+import cg.sil.bl.exceptions.StockInsuficienteException;
+
 import java.time.LocalDateTime;
 
 public class Main {
-
     public static void main(String[] args) {
+        try {
+            Uniforme uniforme = new Uniforme("U01", "Camisa", 8000, 20, "M", "Básico");
+            LibroLectura libro = new LibroLectura("L02", "El Principito", 5000, 3, "Español", "Fábula");
+            Cliente cliente = new Cliente("Ana Mora Rojas", "112345678", "ana@correo.com", "Padre de familia");
 
-        // 1. Productos (herencia: Producto -> Uniforme / Libro -> LibroLectura / LibroEjercicios)
-        Producto producto = new Producto("P01", "Lapicero", 500, 50);
-        Uniforme uniforme = new Uniforme("U01", "Camisa", 8000, 20, "M", "Básico");
-        Libro libro = new Libro("L01", "Diccionario", 12000, 8, "Español");
-        LibroLectura libroLectura = new LibroLectura("L02", "El Principito", 5000, 3, "Español", "Fábula");
-        LibroEjercicios libroEjercicios = new LibroEjercicios("L03", "Matemática 5", 9000, 15, "Español", "Matemática");
+            Inventario inventario = new Inventario();
+            inventario.agregarProducto(uniforme);
+            inventario.agregarProducto(libro);
 
-        // 2. Cliente
-        Cliente cliente = new Cliente("Ana Mora Rojas", "112345678", "ana@correo.com", "Padre de familia");
-        System.out.println(cliente);
+            inventario.registrarEntrada("L02", 10);
+            inventario.descontarStock(uniforme, 2);
+            System.out.println(inventario);
 
-        // Validación de tipo de cliente
-        System.out.println("¿'Vecino' es válido? " + Cliente.tipoValido("Vecino"));
-        System.out.println("¿' profesor ' es válido? " + Cliente.tipoValido(" profesor "));
+            Venta venta = new Venta(LocalDateTime.now(), cliente);
+            venta.agregarDetalle(uniforme, 2);
+            System.out.println(venta);
 
-        // 3. Inventario (agregación: los productos existen por sí solos)
-        Inventario inventario = new Inventario();
-        inventario.agregarProducto(producto);
-        inventario.agregarProducto(uniforme);
-        inventario.agregarProducto(libro);
-        inventario.agregarProducto(libroLectura);
-        inventario.agregarProducto(libroEjercicios);
-        System.out.println("\n" + inventario);
+            // Este descuento falla: se piden más de las que hay
+            inventario.descontarStock(uniforme, 500);
+            System.out.println("Esta línea no se ejecuta");
 
-        // Entrada de mercadería y stock bajo
-        inventario.registrarEntrada("L02", 10);
-        inventario.listarStockBajo();
+        } catch (StockInsuficienteException e) {
+            System.out.println("Stock: " + e.getMessage());
+        } catch (ProductoNoEncontradoException e) {
+            System.out.println("cg.sil.cg.sil.bl.bl.entities.entities.Producto: " + e.getMessage());
+        } catch (DatoInvalidoException e) {
+            System.out.println("Dato inválido: " + e.getMessage());
+        }
 
-        // 4. Canasta (agregación)
-        Canasta canasta = new Canasta();
-        canasta.agregarProducto(uniforme);
-        canasta.agregarProducto(libroLectura);
-        System.out.println("\n" + canasta);
-
-        // 5. Dependencia: el cliente recibe la canasta como parámetro
-        cliente.comprar(canasta);
-
-        // 6. Venta y DetalleVenta (composición: la venta crea sus detalles)
-        Venta venta = new Venta(LocalDateTime.now(), cliente);
-        venta.agregarDetalle(uniforme, 2);
-        venta.agregarDetalle(libroLectura, 1);
-        System.out.println("\n" + venta);
-
-        // 7. Descontar stock (encapsulamiento: solo se cambia con métodos controlados)
-        inventario.descontarStock(uniforme, 2);
-        inventario.descontarStock(libroLectura, 1);
-        inventario.descontarStock(uniforme, 500);   // rechazado: no hay suficiente
-
-        // 8. Estado final
-        System.out.println("\n" + inventario);
-
-        // 9. DetalleVenta y equals
-        DetalleVenta detalle = venta.getDetalles().get(0);
-        System.out.println("\nDetalle: " + detalle);
-        System.out.println("¿Mismo producto (por código)? " + uniforme.equals(uniforme));
+        // Otros dos casos, cada uno con su propio try/catch
+        try {
+            Inventario inv = new Inventario();
+            inv.registrarEntrada("X99", 5);
+        } catch (ProductoNoEncontradoException | DatoInvalidoException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        try {
+            new Producto("P01", "Lapicero", -5, 10);
+        } catch (DatoInvalidoException e) {
+            System.out.println("Error: " + e.getMessage());
+        } finally {
+            System.out.println("Fin de las pruebas.");
+        }
     }
 }
