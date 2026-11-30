@@ -65,13 +65,12 @@ public class Cliente {
         this.tipoCliente = validarTipoCliente(tipoCliente);
     }
 
-    // Dependencia - Reciba la canasta como parametro pero no se guarda
-    public void comprar(Canasta canasta) throws DatoInvalidoException {
+    // Dependencia - Recibe la canasta como parámetro pero no se guarda. Devuelve el texto; la vista decide cómo mostrarlo.
+    public String comprar(Canasta canasta) throws DatoInvalidoException {
         if (canasta == null) {
             throw new DatoInvalidoException("La canasta no puede ser nula.");
         }
-        System.out.println(nombreCompleto + " (" + tipoCliente + ") compra:");
-        System.out.println(canasta);
+        return nombreCompleto + " (" + tipoCliente + ") compra:\n" + canasta;
     }
 
     @Override
@@ -90,20 +89,17 @@ public class Cliente {
     // toString()
     @Override
     public String toString() {
-        return "\ncg.sil.cg.sil.bl.bl.entities.entities.Cliente: " + nombreCompleto + ", Cédula: " + cedula
+        return "\nCliente: " + nombreCompleto + ", Cédula: " + cedula
                 + ", Correo: " + correoElectronico + ", Tipo: " + tipoCliente;
     }
 
-    // Validar tipo de cg.sil.cg.sil.bl.bl.entities.entities.Cliente
+    // Validar tipo de Cliente
     private static String validarTipoCliente(String tipo) throws DatoInvalidoException {
         if (!tipoValido(tipo)) {
             throw new DatoInvalidoException("El tipo de cliente debe ser Estudiante, Padre de familia, Profesor o Administrativo.");
         }
         return tipo.trim();
     }
-
-
-
 
 }
 

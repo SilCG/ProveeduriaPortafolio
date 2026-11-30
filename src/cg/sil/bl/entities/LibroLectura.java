@@ -25,6 +25,12 @@ public class LibroLectura extends Libro{
         this.genero = Validador.texto(genero, "El género");
     }
 
+    // Implementación del método abstracto de Producto
+    @Override
+    public String getCategoria() {
+        return "Libro de lectura";
+    }
+
     // toString()
     @Override
     public String toString() {

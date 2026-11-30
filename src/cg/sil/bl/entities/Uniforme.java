@@ -43,12 +43,18 @@ public class Uniforme extends Producto {
         return limpio.equalsIgnoreCase("Básico") || limpio.equalsIgnoreCase("Deporte");
     }
 
-    // Validar tipo de cg.sil.cg.sil.bl.bl.entities.entities.Uniforme
+    // Validar tipo de Uniforme
     private static String validarTipo(String tipo) throws DatoInvalidoException {
         if (!tipoValido(tipo)) {
             throw new DatoInvalidoException("El tipo de uniforme debe ser Básico o Deporte.");
         }
         return tipo.trim();
+    }
+
+    // Implementación del método abstracto de Producto
+    @Override
+    public String getCategoria() {
+        return "Uniforme";
     }
 
     // toString()

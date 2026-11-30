@@ -5,7 +5,7 @@ import cg.sil.utils.Validador;
 
 import java.util.ArrayList;
 
-public class Canasta {
+public class Canasta implements Totalizable {
 
     // Atributos
     private ArrayList <Producto> productos;
@@ -38,6 +38,7 @@ public class Canasta {
     }
 
     // Suma total de canasta
+    @Override
     public double calcularTotal(){
         double total = 0;
         for (Producto producto : productos){ // para cada producto de la lista - Suma el precio en total.
@@ -49,7 +50,7 @@ public class Canasta {
     // toString()
     @Override
     public String toString(){
-        String resultado = "cg.sil.cg.sil.bl.bl.entities.entities.Canasta";
+        String resultado = "Canasta";
         for (Producto producto : productos){
             resultado += "\n- " + producto.getNombreProducto() + " (₡" + producto.getPrecioProducto() + ")";
         }

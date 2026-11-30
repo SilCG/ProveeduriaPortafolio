@@ -8,7 +8,7 @@ import java.util.Objects;
 public class DetalleVenta {
 
     // Atributos
-    private Producto producto; // objeto cg.sil.cg.sil.bl.bl.entities.entities.Producto
+    private Producto producto; // objeto Producto
     private int cantidad;
     private double subtotal;
 
@@ -44,7 +44,7 @@ public class DetalleVenta {
         this.subtotal = producto.getPrecioProducto() * cantidad;
     }
 
-    // equals () - cg.sil.cg.sil.bl.bl.entities.entities.Producto y Cantidad
+    // equals () - Producto y Cantidad
     @Override
     public boolean equals (Object objecto){
         if (this == objecto) return true;

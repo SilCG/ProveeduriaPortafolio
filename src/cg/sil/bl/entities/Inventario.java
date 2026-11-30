@@ -28,7 +28,7 @@ public class Inventario {
         return STOCK_MINIMO;
     }
 
-    // Relación agregación - Agrega nuevo producto en cg.sil.cg.sil.bl.bl.entities.entities.Inventario (sin nulos o códigos repetidos)
+    // Relación agregación - Agrega nuevo producto en Inventario (sin nulos o códigos repetidos)
     public void agregarProducto (Producto producto) throws DatoInvalidoException {
         Validador.noNulo(producto, "El producto");
         if (buscarProducto(producto.getCodigo()) != null){
@@ -49,40 +49,41 @@ public class Inventario {
 
 
     // Entrada de mercadería: aumenta el stock de un producto existente
-        public void registrarEntrada(String codigo, int cantidad) throws DatoInvalidoException, ProductoNoEncontradoException {
-            Producto producto = buscarProducto(codigo);
-            if (producto == null) {
-                throw new ProductoNoEncontradoException("No existe un producto con el código " + codigo + ".");
-            }
-            producto.aumentarStock(cantidad);
+    public void registrarEntrada(String codigo, int cantidad) throws DatoInvalidoException, ProductoNoEncontradoException {
+        Producto producto = buscarProducto(codigo);
+        if (producto == null) {
+            throw new ProductoNoEncontradoException("No existe un producto con el código " + codigo + ".");
         }
+        producto.aumentarStock(cantidad);
+    }
 
     // Salida por venta: descuenta stock solo si alcanza
-        public void descontarStock(Producto producto, int cantidad) throws DatoInvalidoException, StockInsuficienteException {
-            Validador.noNulo(producto, "El producto");
-            producto.reducirStock(cantidad);
-        }
+    public void descontarStock(Producto producto, int cantidad) throws DatoInvalidoException, StockInsuficienteException {
+        Validador.noNulo(producto, "El producto");
+        producto.reducirStock(cantidad);
+    }
 
 
-    // Muestra los productos con stock por debajo del mínimo
-        public void listarStockBajo() {
-            System.out.println("Productos con stock bajo (menos de " + STOCK_MINIMO + "):");
-            for (Producto producto : productos) {
-                if (producto.getStock() < STOCK_MINIMO) {
-                    System.out.println("- " + producto.getNombreProducto() + ": " + producto.getStock());
-                }
+    // Devuelve los productos con stock por debajo del mínimo (la vista decide cómo mostrarlos)
+    public ArrayList<Producto> obtenerStockBajo() {
+        ArrayList<Producto> bajos = new ArrayList<>();
+        for (Producto producto : productos) {
+            if (producto.getStock() < STOCK_MINIMO) {
+                bajos.add(producto);
             }
         }
+        return bajos;
+    }
 
     // toString()
-        @Override
-        public String toString() {
-           String resultado = "cg.sil.cg.sil.bl.bl.entities.entities.Inventario:";
-            for (Producto producto : productos) {
-                resultado += "\n- " + producto.getNombreProducto() + " (stock: " + producto.getStock() + ")";
-            }
-            return resultado;
+    @Override
+    public String toString() {
+        String resultado = "Inventario:";
+        for (Producto producto : productos) {
+            resultado += "\n- " + producto.getNombreProducto() + " (stock: " + producto.getStock() + ")";
         }
+        return resultado;
+    }
 
 }
 

@@ -6,7 +6,7 @@ import cg.sil.utils.Validador;
 
 import java.util.Objects;
 
-public class Producto {
+public abstract class Producto {
 
     // Atributos
     protected String codigo;
@@ -48,6 +48,9 @@ public class Producto {
         this.precioProducto = Validador.mayorQueCero(precioProducto, "El precio");
     }
 
+    // Método abstracto: cada tipo de producto indica a qué categoría pertenece
+    public abstract String getCategoria();
+
     // Entrada mercadería
     public void aumentarStock(int cantidad) throws DatoInvalidoException {
         Validador.mayorQueCero(cantidad, "La cantidad");
@@ -80,11 +83,8 @@ public class Producto {
     // toString()
     @Override
     public String toString() {
-        return "Código: " + codigo + ", cg.sil.cg.sil.bl.bl.entities.entities.Producto: " + nombreProducto
+        return "Código: " + codigo + ", Producto: " + nombreProducto
                 + ", Precio: ₡" + precioProducto + ", Stock: " + stock;
     }
-
-
-
 
 }

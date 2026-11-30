@@ -25,6 +25,12 @@ public class Libro extends Producto {
         this.idioma = Validador.texto(idioma, "El idioma");
     }
 
+    // Implementación del método abstracto de Producto
+    @Override
+    public String getCategoria() {
+        return "Libro";
+    }
+
     // toString
     @Override
     public String toString() {

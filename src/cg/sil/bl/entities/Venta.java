@@ -6,7 +6,7 @@ import cg.sil.utils.Validador;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
-public class Venta {
+public class Venta implements Totalizable {
 
     // Atributos
     private LocalDateTime fecha;
@@ -62,7 +62,7 @@ public class Venta {
     // toString()
     @Override
     public String toString() {
-        String resultado = "Fecha de venta " + fecha + "\ncg.sil.cg.sil.bl.bl.entities.entities.Cliente: " + cliente.getNombreCompleto();
+        String resultado = "Fecha de venta " + fecha + "\nCliente: " + cliente.getNombreCompleto();
         for (DetalleVenta detalle : detalles) {
             resultado += "\n- " + detalle;
         }

@@ -3,7 +3,7 @@ package cg.sil.bl.exceptions;
 public class ProductoNoEncontradoException extends Exception {
 
     public ProductoNoEncontradoException(){
-        super("cg.sil.cg.sil.bl.bl.entities.entities.Producto no encontrado.");
+        super("Producto no encontrado.");
     }
 
     public ProductoNoEncontradoException(String mensaje){

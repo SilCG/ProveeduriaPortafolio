@@ -25,6 +25,12 @@ public class LibroEjercicios extends Libro {
         this.materia = Validador.texto(materia, "La materia");
     }
 
+    // Implementación del método abstracto de Producto
+    @Override
+    public String getCategoria() {
+        return "Libro de ejercicios";
+    }
+
     // toString()
     @Override
     public String toString() {
