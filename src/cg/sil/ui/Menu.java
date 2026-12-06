@@ -4,6 +4,7 @@ import cg.sil.bl.exceptions.DatoInvalidoException;
 import cg.sil.bl.exceptions.ProductoNoEncontradoException;
 import cg.sil.bl.exceptions.StockInsuficienteException;
 import cg.sil.tl.Controller;
+import cg.sil.bl.exceptions.PersistenciaException;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -12,7 +13,11 @@ import java.util.Scanner;
 public class Menu {
 
     private Scanner scanner = new Scanner(System.in);
-    private Controller controller = new Controller();
+    private Controller controller;
+
+    public Menu(Controller controller) {
+        this.controller = controller;
+    }
 
     public void iniciar() {
         int opcion;
@@ -27,6 +32,8 @@ public class Menu {
                 System.out.println("Producto: " + e.getMessage());
             } catch (StockInsuficienteException e) {
                 System.out.println("Stock: " + e.getMessage());
+            } catch (PersistenciaException e) {
+                System.out.println(e.getMessage());
             } catch (NumberFormatException e) {
                 System.out.println("Debe ingresar un número válido.");
             }

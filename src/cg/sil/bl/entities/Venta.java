@@ -12,6 +12,7 @@ public class Venta implements Totalizable {
     private LocalDateTime fecha;
     private Cliente cliente; // // asociación - la venta conoce a su cliente
     private ArrayList <DetalleVenta> detalles; // composición - los detalles nacen dentro de la venta
+    private int id; // lo asigna MySQL al guardar la venta (0 = todavía no guardada)
 
     // Métodos
     // Constructor
@@ -33,6 +34,15 @@ public class Venta implements Totalizable {
 
     public ArrayList<DetalleVenta> getDetalles() {
         return detalles;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    // El id lo genera la base de datos; se asigna una sola vez, después de guardar
+    public void asignarId(int id) {
+        this.id = id;
     }
 
     // Setters

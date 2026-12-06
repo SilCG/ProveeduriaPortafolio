@@ -10,6 +10,11 @@ import cg.sil.bl.exceptions.StockInsuficienteException;
 import cg.sil.bl.logic.GestorCliente;
 import cg.sil.bl.logic.GestorProducto;
 import cg.sil.bl.logic.GestorVenta;
+import cg.sil.bl.exceptions.PersistenciaException;
+import cg.sil.dl.daos.DAOCliente;
+import cg.sil.dl.daos.DAOProducto;
+import java.sql.SQLException;
+import cg.sil.dl.daos.DAOVenta;
 
 import java.util.ArrayList;
 
@@ -22,26 +27,66 @@ public class Controller {
     private GestorVenta gestorVenta;
 
     public Controller() {
-        this.gestorProducto = new GestorProducto();
-        this.gestorCliente = new GestorCliente();
-        this.gestorVenta = new GestorVenta(gestorProducto);
+        this.gestorProducto = new GestorProducto(new DAOProducto());
+        this.gestorCliente = new GestorCliente(new DAOCliente());
+        this.gestorVenta = new GestorVenta(gestorProducto, new DAOVenta());
+    }
+
+    // ---------- Carga inicial desde MySQL ----------
+    public void cargarDatos() {
+        try {
+            gestorProducto.cargarProductos();
+            gestorCliente.cargarClientes();
+            gestorVenta.cargarVentas(gestorProducto.listarProductos(), gestorCliente.listarClientes());
+        } catch (SQLException e) {
+            throw error(e);
+        }
+    }
+
+    // Convierte el error de SQL en una excepción propia, para que la vista no dependa de java.sql
+    private PersistenciaException error(SQLException e) {
+        return new PersistenciaException("Error al acceder a la base de datos: " + e.getMessage(), e);
     }
 
     // ---------- Productos ----------
     public void registrarUniforme(String codigo, String nombre, double precio, int stock, String talla, String tipo) throws DatoInvalidoException {
-        gestorProducto.registrarUniforme(codigo, nombre, precio, stock, talla, tipo);
+        try {
+            gestorProducto.registrarUniforme(codigo, nombre, precio, stock, talla, tipo);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
     public void registrarLibro(String codigo, String nombre, double precio, int stock, String idioma) throws DatoInvalidoException {
-        gestorProducto.registrarLibro(codigo, nombre, precio, stock, idioma);
+        try {
+            gestorProducto.registrarLibro(codigo, nombre, precio, stock, idioma);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
     public void registrarLibroLectura(String codigo, String nombre, double precio, int stock, String idioma, String genero) throws DatoInvalidoException {
-        gestorProducto.registrarLibroLectura(codigo, nombre, precio, stock, idioma, genero);
+        try {
+            gestorProducto.registrarLibroLectura(codigo, nombre, precio, stock, idioma, genero);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
     public void registrarLibroEjercicios(String codigo, String nombre, double precio, int stock, String idioma, String materia) throws DatoInvalidoException {
-        gestorProducto.registrarLibroEjercicios(codigo, nombre, precio, stock, idioma, materia);
+        try {
+            gestorProducto.registrarLibroEjercicios(codigo, nombre, precio, stock, idioma, materia);
+        } catch (SQLException e) {
+            throw error(e);
+        }
+    }
+
+    public void registrarEntrada(String codigo, int cantidad) throws DatoInvalidoException, ProductoNoEncontradoException {
+        try {
+            gestorProducto.registrarEntrada(codigo, cantidad);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
     public ArrayList<String> listarProductos() {
@@ -50,10 +95,6 @@ public class Controller {
             lineas.add("[" + producto.getCategoria() + "] " + producto); // ligado dinámico: cada tipo responde con lo suyo
         }
         return lineas;
-    }
-
-    public void registrarEntrada(String codigo, int cantidad) throws DatoInvalidoException, ProductoNoEncontradoException {
-        gestorProducto.registrarEntrada(codigo, cantidad);
     }
 
     public ArrayList<String> listarStockBajo() {
@@ -66,7 +107,11 @@ public class Controller {
 
     // ---------- Clientes ----------
     public void registrarCliente(String nombre, String cedula, String correo, String tipo) throws DatoInvalidoException {
-        gestorCliente.registrarCliente(nombre, cedula, correo, tipo);
+        try {
+            gestorCliente.registrarCliente(nombre, cedula, correo, tipo);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
     public ArrayList<String> listarClientes() {
@@ -95,8 +140,12 @@ public class Controller {
     }
 
     public String confirmarVenta() throws DatoInvalidoException, StockInsuficienteException {
-        Venta venta = gestorVenta.confirmarVenta();
-        return venta + "\n" + formatearTotal(venta);
+        try {
+            Venta venta = gestorVenta.confirmarVenta();
+            return venta + "\n" + formatearTotal(venta);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
     public void cancelarVenta() {

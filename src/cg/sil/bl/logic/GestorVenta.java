@@ -7,6 +7,8 @@ import cg.sil.bl.entities.Venta;
 import cg.sil.bl.exceptions.DatoInvalidoException;
 import cg.sil.bl.exceptions.StockInsuficienteException;
 import cg.sil.utils.Validador;
+import cg.sil.dl.daos.DAOVenta;
+import java.sql.SQLException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -16,10 +18,17 @@ public class GestorVenta {
     private ArrayList<Venta> ventas;
     private Venta ventaActual;           // la venta que se está armando (null si no hay ninguna)
     private GestorProducto gestorProducto; // dependencia: se necesita para descontar el stock al confirmar
+    private DAOVenta daoVenta;
 
-    public GestorVenta(GestorProducto gestorProducto) {
+    public GestorVenta(GestorProducto gestorProducto, DAOVenta daoVenta) {
         this.ventas = new ArrayList<>();
         this.gestorProducto = gestorProducto;
+        this.daoVenta = daoVenta;
+    }
+
+    // Carga al iniciar: las ventas guardadas apuntan a los productos y clientes que ya están en memoria
+    public void cargarVentas(ArrayList<Producto> productos, ArrayList<Cliente> clientes) throws SQLException {
+        this.ventas = daoVenta.listar(productos, clientes);
     }
 
     public void iniciarVenta(Cliente cliente) throws DatoInvalidoException {
@@ -48,14 +57,15 @@ public class GestorVenta {
         ventaActual.agregarDetalle(producto, cantidad);
     }
 
-    // Confirma: descuenta el stock de cada renglón y guarda la venta
-    public Venta confirmarVenta() throws DatoInvalidoException, StockInsuficienteException {
+    // Confirma: primero guarda en MySQL; si eso funciona, actualiza la memoria
+    public Venta confirmarVenta() throws DatoInvalidoException, StockInsuficienteException, SQLException {
         verificarVentaEnCurso();
         if (ventaActual.getDetalles().isEmpty()) {
             throw new DatoInvalidoException("La venta no tiene productos.");
         }
+        daoVenta.guardar(ventaActual); // 1. base de datos: venta + detalles + stock en una transacción
         for (DetalleVenta detalle : ventaActual.getDetalles()) {
-            gestorProducto.descontarStock(detalle.getProducto(), detalle.getCantidad());
+            gestorProducto.descontarStock(detalle.getProducto(), detalle.getCantidad()); // 2. memoria
         }
         Venta confirmada = ventaActual;
         ventas.add(confirmada);
